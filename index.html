@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Scrivi Parigi - 2 Fasi</title>
+    <style>
+        body {
+            font-family: 'Verdana', sans-serif;
+            background-color: #e1f5fe;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 { color: #0277bd; font-size: 28px; margin: 10px 0; }
+
+        .page {
+            display: none; /* Nasconde le pagine inizialmente */
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            width: 95vw;
+            height: 70vh;
+        }
+
+        .active { display: grid; }
+
+        .card {
+            background: white;
+            border: 4px solid #0288d1;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            height: 50%;
+            max-width: 95%;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .model-word {
+            font-size: 22px;
+            font-weight: bold;
+            color: #546e7a;
+            background: #eceff1;
+            padding: 5px 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        input {
+            width: 85%;
+            padding: 12px;
+            font-size: 20px;
+            text-align: center;
+            border: 3px solid #cfd8dc;
+            border-radius: 10px;
+            outline: none;
+            font-weight: bold;
+        }
+
+        .correct {
+            border-color: #4caf50 !important;
+            background-color: #e8f5e9 !important;
+            color: #2e7d32 !important;
+        }
+
+        /* Freccia per cambiare pagina */
+        #nextBtn {
+            display: none;
+            margin-top: 20px;
+            padding: 20px 60px;
+            font-size: 30px;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #winMessage {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 0 100px rgba(0,0,0,0.5);
+            display: none;
+            text-align: center;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="title">Guarda e scrivi (Parte 1)</h1>
+
+    <div class="page active" id="page1"></div>
+
+    <div class="page" id="page2"></div>
+
+    <button id="nextBtn" onclick="showNextPage()">CONTINUA ➔</button>
+
+    <div id="winMessage">
+        <h1 style="color: #4caf50; font-size: 60px;">ECCELLENTE! 🇫🇷</h1>
+        <button onclick="location.reload()" style="padding: 20px 40px; font-size: 25px; cursor: pointer; border-radius: 15px; border: none; background: #0288d1; color: white;">Ricomincia</button>
+    </div>
+
+    <script>
+        const allItems = [
+            { img: 'arcdetrionphe.jpg', fr: 'arc' },
+            { img: 'baguette.jpg', fr: 'baguette' },
+            { img: 'bounjour.jpg', fr: 'bonjour' },
+            { img: 'croissant.jpg', fr: 'croissant' },
+            { img: 'france.jpg', fr: 'france' },
+            { img: 'louvre.jpg', fr: 'louvre' },
+            { img: 'macarons.jpg', fr: 'macarons' },
+            { img: 'notredame.jpg', fr: 'notredame' },
+            { img: 'peintre.jpg', fr: 'peintre' },
+            { img: 'seine.jpg', fr: 'seine' }
+        ];
+
+        let completedInPage = 0;
+
+        function createPage(containerId, itemsSubset, startIndex) {
+            const container = document.getElementById(containerId);
+            itemsSubset.forEach((item, index) => {
+                const globalIndex = startIndex + index;
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${item.img}">
+                    <div class="model-word">${item.fr.toUpperCase()}</div>
+                    <input type="text" id="input-${globalIndex}" spellcheck="false" autocomplete="off" placeholder="...">
+                `;
+                container.appendChild(card);
+
+                const input = document.getElementById(`input-${globalIndex}`);
+                input.addEventListener('input', () => {
+                    if (input.value.toLowerCase().trim() === item.fr.toLowerCase()) {
+                        input.classList.add('correct');
+                        input.disabled = true;
+                        completedInPage++;
+                        checkProgress();
+                    }
+                });
+            });
+        }
+
+        function checkProgress() {
+            // Se finisce la prima pagina (5 elementi)
+            if (completedInPage === 5 && document.getElementById('page1').classList.contains('active')) {
+                document.getElementById('nextBtn').style.display = 'block';
+            } 
+            // Se finisce la seconda pagina (altri 5 elementi)
+            else if (completedInPage === 5 && document.getElementById('page2').classList.contains('active')) {
+                setTimeout(() => {
+                    document.getElementById('winMessage').style.display = 'block';
+                }, 500);
+            }
+        }
+
+        function showNextPage() {
+            document.getElementById('page1').classList.remove('active');
+            document.getElementById('page2').classList.add('active');
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('title').innerText = "Guarda e scrivi (Parte 2)";
+            completedInPage = 0; // Resetta il conteggio per la nuova pagina
+        }
+
+        // Inizializza le due pagine
+        createPage('page1', allItems.slice(0, 5), 0);
+        createPage('page2', allItems.slice(5, 10), 5);
+    </script>
+</body>
+</html>
